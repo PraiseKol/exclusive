@@ -41,12 +41,12 @@ export function SearchView({ q, variant = 'grid', onNavigate }: { q: string; var
       setSentTo(new Set((pend ?? []).map((r: any) => r.mentor_id)))
       const mine: string[] = prof?.interests?.length ? prof.interests : INTERESTS.slice(0, 4)
       const out = await Promise.all(mine.slice(0, 5).map(async (interest) => {
-        const { data } = await sb.from('profiles').select(COLS).contains('interests', [interest]).neq('id', user.id).neq('display_name', '').order('premium_tier', { ascending: false }).limit(30)
+        const { data } = await sb.from('profiles').select(COLS).contains('interests', [interest]).eq('kind', 'person').neq('id', user.id).neq('display_name', '').order('premium_tier', { ascending: false }).limit(30)
         return { interest, people: (data ?? []) as P[] }
       }))
       let g = out.filter((x) => x.people.length)
       if (!g.length) {
-        const { data } = await sb.from('profiles').select(COLS).neq('id', user.id).neq('display_name', '').order('created_at', { ascending: false }).limit(30)
+        const { data } = await sb.from('profiles').select(COLS).eq('kind', 'person').neq('id', user.id).neq('display_name', '').order('created_at', { ascending: false }).limit(30)
         if (data?.length) g = [{ interest: '', people: data as P[] }]
       }
       setGroups(g); setReady(true)
@@ -56,7 +56,7 @@ export function SearchView({ q, variant = 'grid', onNavigate }: { q: string; var
   const fetchPage = async (term: string, from: number) => {
     const topics = INTERESTS.filter((i) => i.toLowerCase().includes(term.toLowerCase())).map((i) => `interests.cs.{"${i}"}`)
     const filters = [`display_name.ilike.%${term}%`, `headline.ilike.%${term}%`, `username.ilike.%${term}%`, ...topics].join(',')
-    const { data } = await createClient().from('profiles').select(COLS).neq('display_name', '').or(filters)
+    const { data } = await createClient().from('profiles').select(COLS).eq('kind', 'person').neq('display_name', '').or(filters)
       .order('premium_tier', { ascending: false }).order('display_name').order('id').range(from, from + SIZE - 1)
     return { rows: ((data ?? []) as P[]).filter((p) => p.id !== me), full: (data ?? []).length === SIZE }
   }

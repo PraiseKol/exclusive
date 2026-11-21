@@ -5,6 +5,7 @@ import { Avatar } from './Avatar'
 import { ThemeToggle } from './ThemeToggle'
 import type { Me } from './AppShell'
 
+const ORG_LINKS = [['/org/me', 'Organization profile'], ['/noted', 'Noted'], ['/help', 'Help Center'], ['/settings', 'Settings']]
 const LINKS = [['/profile/me', 'My profile'], ['/noted', 'Noted'], ['/circles', 'Circles'], ['/premium', 'Premium'], ['/monetization', 'Monetization'], ['/orgs', 'Organizations'], ['/help', 'Help Center'], ['/settings', 'Settings']]
 
 export function UserMenu({ me, email, onLogout }: { me: Me; email: string; onLogout: () => void }) {
@@ -21,7 +22,7 @@ export function UserMenu({ me, email, onLogout }: { me: Me; email: string; onLog
     <div ref={ref} style={{ position: 'relative' }}>
       {open && (
         <div className="umenu" role="menu">
-          {(me.is_admin ? [...LINKS, ['/admin', 'Admin: reports']] : LINKS).map(([href, label]) => <Link key={href} href={href} role="menuitem" onClick={() => setOpen(false)}>{label}</Link>)}
+          {(() => { const base = me.kind === 'organization' ? ORG_LINKS : LINKS; return me.is_admin ? [...base, ['/admin', 'Admin: reports']] : base })().map(([href, label]) => <Link key={href} href={href} role="menuitem" onClick={() => setOpen(false)}>{label}</Link>)}
           <div style={{ padding: '6px 10px' }}><ThemeToggle /></div>
           <button role="menuitem" onClick={onLogout} className="lk" style={{ textAlign: 'left', padding: '8px 10px' }}>Log out</button>
         </div>

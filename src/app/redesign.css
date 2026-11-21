@@ -206,3 +206,24 @@ input.t,select,textarea{border-radius:var(--r-ctl);background:var(--n0)}
 .howpaid span{font-size:13px;color:var(--n500)}
 .payhead{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:12px 14px;border-radius:16px;background:var(--y50);color:var(--n800)}
 .payhead b{font-family:var(--font-d),var(--font),sans-serif}
+
+/* ---------- organization accounts, follow, feed tabs ---------- */
+.tabs a{padding:9px 18px;min-height:40px;font-size:14px;font-weight:600;color:var(--n500);border-radius:999px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-d),var(--font),system-ui,sans-serif}
+.tabs a.on{background:var(--tabon);color:var(--n800);box-shadow:var(--sh-1)}
+.tabs.eq a{flex:1}
+.feedtabs{margin:12px 16px 4px}
+.stabs{margin:10px 0 0}
+.orgpage{padding:0 0 40px}
+.orgh{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 20px 16px;align-items:start}
+.orgh h1{margin:0;font-size:26px;line-height:1.15}
+.orgh-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.orgh-about{margin:4px 0 0;line-height:1.5;max-width:60ch}
+.orgh-stats{font-size:14px;color:var(--n500)}
+.orgh-stats b{color:var(--n800);font-weight:600}
+.orgh-act{grid-column:1 / -1}
+.orgsec{margin:0 16px 14px;padding:16px;border:1px solid var(--n200);border-radius:20px;background:var(--n0)}
+.orgsec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.orgsec-head h2{margin:0;font-size:18px}
+.pc-follow{margin:0 12px 12px;width:calc(100% - 24px)}
+.followbtn{min-width:96px}
+@media (min-width:761px){.orgh{grid-template-columns:auto 1fr auto}.orgh-act{grid-column:auto}}

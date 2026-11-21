@@ -1,12 +1,15 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
+import { OrgResults } from './OrgResults'
+import { SearchTabs, type Scope } from './SearchTabs'
 import { SearchView } from './SearchView'
 
 const KEY = 'exclusive:recent-searches'
 
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('')
+  const [scope, setScope] = useState<Scope>('people')
   const [recents, setRecents] = useState<string[]>([])
   useEffect(() => {
     try { setRecents(JSON.parse(localStorage.getItem(KEY) || '[]')) } catch {}
@@ -25,8 +28,13 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           <input autoFocus type="search" aria-label="Search" placeholder="Search mentors, topics..." value={q}
             onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save(q)} />
         </label>
+        <SearchTabs scope={scope} onChange={setScope} className="stabs" />
       </div>
-      {q.trim() ? (
+      {scope === 'orgs' ? (
+        <div className="spanel" onClick={stop}>
+          <OrgResults q={q} variant="list" onNavigate={() => { save(q); onClose() }} />
+        </div>
+      ) : q.trim() ? (
         <div className="spanel" onClick={stop}>
           <SearchView q={q} variant="list" onNavigate={() => { save(q); onClose() }} />
         </div>

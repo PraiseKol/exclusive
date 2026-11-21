@@ -20,6 +20,8 @@ export function PostModal({ me, tier, onClose }: { me: string; tier: number; onC
   const [busy, setBusy] = useState(false)
   const [orgs, setOrgs] = useState<{ id: string; name: string }[]>([])
   const [orgId, setOrgId] = useState('')
+  const [audience, setAudience] = useState<'public' | 'followers' | 'members'>('members')
+  const isOrgAccount = orgs.some((o) => o.id === me)
 
   useEffect(() => {
     (async () => {
@@ -29,7 +31,9 @@ export function PostModal({ me, tier, onClose }: { me: string; tier: number; onC
         sb.from('org_members').select('org:organizations(id,name)').eq('user_id', me).eq('status', 'active').in('role', ['management', 'ambassador']),
       ])
       const all = [...(own ?? []), ...((mem ?? []).map((m: any) => m.org).filter(Boolean))]
-      setOrgs(all.filter((o: any, i: number) => all.findIndex((x: any) => x.id === o.id) === i))
+      const list = all.filter((o: any, i: number) => all.findIndex((x: any) => x.id === o.id) === i)
+      setOrgs(list)
+      if (list.some((o: any) => o.id === me)) { setOrgId(me); setAudience('public') } // an organization account always posts as itself
     })()
   }, [me])
   useEffect(() => {
@@ -72,7 +76,7 @@ export function PostModal({ me, tier, onClose }: { me: string; tier: number; onC
           images.push(path)
         }
         const ins = await sb.from('posts')
-          .insert({ author_id: me, body: body.trim(), image_url: images[0] ?? null, images, org_id: orgId || null, scheduled_for: sched ? new Date(sched).toISOString() : null })
+          .insert({ author_id: me, body: body.trim(), image_url: images[0] ?? null, images, org_id: orgId || null, audience: orgId ? audience : 'members', scheduled_for: sched ? new Date(sched).toISOString() : null })
           .select('id').single()
         if (ins.error) throw ins.error
         postId = ins.data.id
@@ -117,11 +121,20 @@ export function PostModal({ me, tier, onClose }: { me: string; tier: number; onC
               ))}
             </div>
           )}
-          {orgs.length > 0 && (
+          {orgs.length > 0 && !isOrgAccount && (
             <label className="lab">Post as
               <select value={orgId} onChange={(e) => setOrgId(e.target.value)} style={{ marginTop: 4 }}>
                 <option value="">Myself</option>
                 {orgs.map((o) => <option key={o.id} value={o.id}>{o.name} (organization)</option>)}
+              </select>
+            </label>
+          )}
+          {orgId && (
+            <label className="lab">Who can see this
+              <select value={audience} onChange={(e) => setAudience(e.target.value as any)} style={{ marginTop: 4 }}>
+                <option value="public">Everyone</option>
+                <option value="followers">Followers and members</option>
+                <option value="members">Members and their circles</option>
               </select>
             </label>
           )}

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { loadPinned, loadProfilePosts, loadProfileReflections } from '@/lib/feed'
 import { createClient } from '@/lib/supabase/server'
 import { ProfileView } from './ProfileView'
@@ -14,6 +14,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
 
   const { data: profile } = await sb.from('profiles').select('*').eq('id', pid).single()
   if (!profile) notFound()
+  if (profile.kind === 'organization') redirect(`/org/${pid}`)
 
   const nowIso = new Date().toISOString()
   const [pinned, postsPage, reflPage] = await Promise.all([loadPinned(sb, pid), loadProfilePosts(sb, pid), loadProfileReflections(sb, pid)])

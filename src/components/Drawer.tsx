@@ -17,6 +17,13 @@ const ITEMS = [
   ['/settings', 'Settings', 'gear'],
 ] as const
 
+const ORG_ITEMS = [
+  ['/org/me', 'Organization', 'users'],
+  ['/noted', 'Noted', 'bm'],
+  ['/help', 'Help Center', 'help'],
+  ['/settings', 'Settings', 'gear'],
+] as const
+
 function isDark() {
   const t = document.documentElement.getAttribute('data-theme')
   return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -41,12 +48,12 @@ export function Drawer({ me, counts, onClose, onLogout }: { me: Me; counts: { up
             <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me.display_name}</div>
             {me.username && <div className="sub">@{me.username}</div>}
             <div className="sub" style={{ display: 'flex', gap: 12, marginTop: 2 }}>
-              <span>★ {me.grade}</span><span>👍 {counts.up.toLocaleString()}</span><span>👎 {counts.down.toLocaleString()}</span>
+              {me.kind === 'organization' ? <span>Organization</span> : <><span>★ {me.grade}</span><span>👍 {counts.up.toLocaleString()}</span><span>👎 {counts.down.toLocaleString()}</span></>}
             </div>
           </div>
         </div>
         <nav className="drw-list" aria-label="Menu">
-          {ITEMS.map(([href, label, icon]) => (
+          {(me.kind === 'organization' ? ORG_ITEMS : ITEMS).map(([href, label, icon]) => (
             <Link key={label} href={href} onClick={onClose} className="drw-item"><Icon n={icon} />{label}</Link>
           ))}
           {me.is_admin && <Link href="/admin" onClick={onClose} className="drw-item"><Icon n="flag" />Admin: reports</Link>}

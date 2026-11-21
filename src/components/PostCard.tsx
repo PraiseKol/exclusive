@@ -19,7 +19,7 @@ export type Post = {
   author_name: string; author_headline: string; author_avatar: string | null; author_grade: string; images?: string[]
   like_count: number; reflection_count: number; comment_count: number
   liked_by_me: boolean; reflected_by_me: boolean; noted_by_me: boolean
-  org_name?: string | null; author_tier?: number; edited_at?: string | null
+  org_name?: string | null; audience?: string; author_tier?: number; edited_at?: string | null
 }
 
 export function PostCard({ post, meId, pin, detail, onRemoved }: { post: Post; meId: string; pin?: boolean; detail?: boolean; onRemoved?: (id: string) => void }) {
@@ -63,7 +63,7 @@ export function PostCard({ post, meId, pin, detail, onRemoved }: { post: Post; m
       <div className="ph">
         <Link href={`/profile/${post.author_id}`}><Avatar name={post.author_name} url={post.author_avatar} /></Link>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div><Link href={`/profile/${post.author_id}`}><b>{post.author_name}</b></Link>{(post.author_tier ?? 0) > 0 && <span className="pbadge" title="Premium member" aria-label="Premium member">💎</span>} <span className="sub">· {ago(post.created_at)}{post.edited_at ? ' · edited' : ''}{post.org_name ? ` · for ${post.org_name}` : ''}</span>{post.is_global && <span className="gico" title="Global Post"><Icon n="globe" /></span>}</div>
+          <div><Link href={`/profile/${post.author_id}`}><b>{post.author_name}</b></Link>{(post.author_tier ?? 0) > 0 && <span className="pbadge" title="Premium member" aria-label="Premium member">💎</span>} <span className="sub">· {ago(post.created_at)}{post.edited_at ? ' · edited' : ''}{post.org_name && post.org_name !== post.author_name ? ` · for ${post.org_name}` : ''}{post.org_name && post.audience === 'followers' ? ' · Followers' : post.org_name && post.audience === 'members' ? ' · Members' : ''}</span>{post.is_global && <span className="gico" title="Global Post"><Icon n="globe" /></span>}</div>
           <div className="sub" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{post.author_headline}</div>
         </div>
         {pin && <span className="pinic" title="Global Post"><Icon n="pin" /></span>}

@@ -17,6 +17,7 @@ export default function Terms() {
         <li>You must be at least <b>{L.minAge} years old</b>. By signing up you confirm that you are. We may close accounts we believe belong to someone under {L.minAge}.</li>
         <li>You must give accurate information, keep one account, and keep your password secure. You are responsible for activity on your account.</li>
         <li>You must be legally able to enter into this agreement where you live.</li>
+        <li><b>Organization accounts.</b> An organization may have its own account. The person who creates it confirms they are authorized to act for the organization and is responsible for what it posts. Organizations can be followed by anyone, but they cannot send or receive mentor requests, send direct messages or be rated.</li>
       </ul>
 
       <h2>3. How {L.product} works</h2>

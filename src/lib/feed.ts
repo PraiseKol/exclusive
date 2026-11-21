@@ -7,7 +7,7 @@ export type FeedItem =
   | { k: 'r'; id: string; t: string; row: ReflectionRow }
 export type Cursor = { t: string; id: string }
 export type Page = { items: FeedItem[]; next: Cursor | null }
-export type Source = 'home' | 'global' | 'noted' | 'profile-posts' | 'profile-reflections' | 'org-posts'
+export type Source = 'home' | 'global' | 'noted' | 'profile-posts' | 'profile-reflections' | 'org-posts' | 'following'
 export const PAGE_SIZE = 15
 
 type Sb = any
@@ -32,12 +32,13 @@ async function hydrate(sb: Sb, refs: Ref[]): Promise<FeedItem[]> {
   return out
 }
 
-async function viaRpc(sb: Sb, fn: 'home_feed' | 'noted_feed', before?: Cursor | null, limit = PAGE_SIZE): Promise<Page> {
+async function viaRpc(sb: Sb, fn: 'home_feed' | 'noted_feed' | 'following_feed', before?: Cursor | null, limit = PAGE_SIZE): Promise<Page> {
   const { data } = await sb.rpc(fn, { p_before: before?.t ?? null, p_before_id: before?.id ?? null, p_limit: limit })
   const refs: Ref[] = (data ?? []).map((d: any) => ({ kind: d.kind, id: d.id, t: d.t }))
   return { items: await hydrate(sb, refs), next: cursorOf(refs, limit) }
 }
 export const loadHome = (sb: Sb, before?: Cursor | null, limit = PAGE_SIZE) => viaRpc(sb, 'home_feed', before, limit)
+export const loadFollowing = (sb: Sb, before?: Cursor | null, limit = PAGE_SIZE) => viaRpc(sb, 'following_feed', before, limit)
 export const loadNoted = (sb: Sb, before?: Cursor | null, limit = PAGE_SIZE) => viaRpc(sb, 'noted_feed', before, limit)
 
 export async function loadGlobal(sb: Sb, before?: Cursor | null, limit = PAGE_SIZE): Promise<Page> {
@@ -92,6 +93,7 @@ export const LOADERS: Record<Source, (sb: Sb, before: Cursor | null, arg?: strin
   home: (sb, b) => loadHome(sb, b),
   global: (sb, b) => loadGlobal(sb, b),
   noted: (sb, b) => loadNoted(sb, b),
+  following: (sb, b) => loadFollowing(sb, b),
   'profile-posts': (sb, b, arg) => loadProfilePosts(sb, arg!, b),
   'profile-reflections': (sb, b, arg) => loadProfileReflections(sb, arg!, b),
   'org-posts': (sb, b, arg) => loadOrgPosts(sb, arg!, b),

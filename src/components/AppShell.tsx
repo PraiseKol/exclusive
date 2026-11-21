@@ -22,7 +22,7 @@ const ROOTS = ['/home', '/search', '/global', '/circles', '/messages', '/notific
 const TITLES: Record<string, string> = { '/noted': 'Noted', '/premium': 'Premium', '/help': 'Help Center', '/settings': 'Settings' }
 const isDesktop = () => window.matchMedia('(min-width: 761px)').matches
 
-export type Me = { id: string; display_name: string; avatar_url: string | null; premium_tier: number; username: string | null; grade: string; is_admin?: boolean }
+export type Me = { id: string; display_name: string; avatar_url: string | null; premium_tier: number; username: string | null; grade: string; kind?: string; is_admin?: boolean }
 
 export function AppShell({ me, email, unread, pendingReq, counts, rail, children, suspended }: {
   me: Me; suspended?: boolean; email: string; unread: number; pendingReq: number; counts: { up: number; down: number }; rail: ReactNode; children: ReactNode
@@ -40,6 +40,10 @@ export function AppShell({ me, email, unread, pendingReq, counts, rail, children
   const [dot, setDot] = useState(unread > 0)
   const [reqDot, setReqDot] = useState(pendingReq > 0)
   const root = ROOTS.includes(path)
+  const isOrg = me.kind === 'organization'
+  const nav = isOrg
+    ? [...NAV.filter(([h]) => h !== '/messages' && h !== '/circles'), [`/org/${me.id}`, 'Organization', 'users', ''] as [string, string, string, string]]
+    : NAV
 
   useEffect(() => {
     if (paid === null) return
@@ -85,7 +89,7 @@ export function AppShell({ me, email, unread, pendingReq, counts, rail, children
       <nav className="side" aria-label="Main">
         <div>
           <i className="logo" />
-          {NAV.map(([href, label, icon, flag]) => {
+          {nav.map(([href, label, icon, flag]) => {
             const on = panel ? (panel === 'notif' ? href === '/notifications' : href === '/search') : ctx ? href === ctx : path.startsWith(href)
             const click = href === '/notifications' ? intercept('notif') : href === '/search' ? intercept('search') : () => setPanel(null)
             return (
